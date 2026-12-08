@@ -52,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${bodoni.variable} ${jost.variable} bg-background`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${bodoni.variable} ${jost.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
