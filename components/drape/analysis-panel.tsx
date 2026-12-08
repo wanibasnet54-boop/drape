@@ -11,6 +11,16 @@ interface AnalysisPanelProps {
   saved?: boolean
 }
 
+function ColourSwatch({ hex }: { hex: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="size-5 shrink-0 rounded-full border border-silver"
+      style={{ backgroundColor: hex }}
+    />
+  )
+}
+
 export function AnalysisPanel({ analysis, query, status, onSave, saved = false }: AnalysisPanelProps) {
   const rows = [
     { label: 'Outfit type', value: analysis.category ?? 'Other' },
@@ -23,6 +33,8 @@ export function AnalysisPanel({ analysis, query, status, onSave, saved = false }
     { label: 'Occasion', value: analysis.occasions.join(', ') || 'Versatile' },
   ]
   const live = status === 'live'
+  const [mainColour, ...secondaryColours] = analysis.palette
+  const keywords = analysis.keywords ?? []
 
   return (
     <div className="flex flex-col gap-8 rounded-lg border border-silver/70 bg-card p-6 md:p-8 lg:flex-row lg:gap-12">
@@ -59,21 +71,28 @@ export function AnalysisPanel({ analysis, query, status, onSave, saved = false }
               <dd className="leading-relaxed">{row.value}</dd>
             </div>
           ))}
-          <div className="flex flex-col gap-2">
-            <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Colour</dt>
-            <dd className="flex flex-wrap items-center gap-1.5">
-              {analysis.palette.map((swatch) => (
-                <span
-                  key={`${swatch.name}-${swatch.hex}`}
-                  title={swatch.name}
-                  className="size-6 rounded-full border border-silver"
-                  style={{ backgroundColor: swatch.hex }}
-                >
-                  <span className="sr-only">{swatch.name}</span>
-                </span>
-              ))}
-            </dd>
-          </div>
+          {mainColour && (
+            <div className="flex flex-col gap-2">
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Main colour</dt>
+              <dd className="flex items-center gap-2 leading-relaxed">
+                <ColourSwatch hex={mainColour.hex} />
+                {mainColour.name}
+              </dd>
+            </div>
+          )}
+          {secondaryColours.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Secondary colours</dt>
+              <dd className="flex flex-col gap-1.5">
+                {secondaryColours.map((swatch) => (
+                  <span key={`${swatch.name}-${swatch.hex}`} className="flex items-center gap-2 leading-relaxed">
+                    <ColourSwatch hex={swatch.hex} />
+                    {swatch.name}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
         </dl>
 
         {analysis.details.length > 0 && (
@@ -99,6 +118,18 @@ export function AnalysisPanel({ analysis, query, status, onSave, saved = false }
             Built from the analysis. Category, colour and occasion filters refine it.
           </p>
         </div>
+        {keywords.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Shopping keywords</p>
+            <ul className="flex flex-wrap gap-2" aria-label="Shopping keywords">
+              {keywords.map((keyword) => (
+                <li key={keyword} className="rounded-full border border-silver px-3 py-1 text-xs">
+                  {keyword}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p
           className={cn(
             'flex items-center gap-2 self-start rounded-full px-3 py-1 text-xs tracking-wide',

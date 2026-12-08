@@ -69,6 +69,7 @@ export async function analyzeOutfit({
     palette: output.palette.map(({ name, hex }) => ({ name, hex })),
     details: output.details,
     searchQuery: output.searchQuery,
+    keywords: Array.from(new Set(output.keywords.map((keyword) => keyword.trim()).filter(Boolean))),
     traits: {
       colors: Array.from(new Set(output.palette.map((swatch) => swatch.family))),
       silhouette: output.silhouetteTraits,

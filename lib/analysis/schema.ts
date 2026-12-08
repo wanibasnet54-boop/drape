@@ -38,11 +38,17 @@ export const outfitAnalysisSchema = z.object({
       }),
     )
     .max(4)
-    .describe('Dominant colours of the outfit itself (not the background), most prominent first.'),
+    .describe(
+      'Colours of the outfit itself (not the background or skin). First item is the main colour; then up to 3 secondary colours from trims, embroidery, prints, linings or dupattas. Include secondary colours whenever they are visible.',
+    ),
   details: z.array(z.string()).max(4).describe('Distinctive design details, each a few words.'),
   searchQuery: z
     .string()
     .describe('A concise shopping search query (4-7 words) an Indian shopper would type to find this outfit.'),
+  keywords: z
+    .array(z.string())
+    .max(8)
+    .describe('3-8 short shopping keywords (1-3 words each) for this outfit, e.g. "organza", "tiered midi", "puff sleeves".'),
 })
 
 export type OutfitAnalysisOutput = z.infer<typeof outfitAnalysisSchema>
