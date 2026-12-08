@@ -66,6 +66,10 @@ function DrapeShell({ sample }: { sample: MatchResponse }) {
       setValidationError('Please choose a JPG, PNG, WebP or GIF image.')
       return
     }
+    if (next.size === 0) {
+      setValidationError('That file is empty — try saving the image again.')
+      return
+    }
     if (next.size > MAX_UPLOAD_BYTES) {
       setValidationError('That image is over 10 MB — try a smaller one.')
       return

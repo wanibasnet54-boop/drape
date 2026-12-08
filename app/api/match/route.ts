@@ -27,7 +27,10 @@ export async function POST(request: Request) {
   if (!accepted.has(file.type)) {
     return errorResponse('Use a JPG, PNG, WebP or GIF image.', 415)
   }
-  if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
+  if (file.size === 0) {
+    return errorResponse('That file is empty — try saving the image again.', 400)
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
     return errorResponse('Images must be under 10 MB.', 413)
   }
 

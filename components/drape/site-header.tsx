@@ -14,7 +14,7 @@ const NAV = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const { saved } = useFavorites()
+  const { savedCount } = useFavorites()
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
@@ -41,11 +41,14 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <a
             href="#saved"
+            onClick={() => setOpen(false)}
             className="flex items-center gap-2 rounded-full border border-silver px-4 py-2 text-sm transition-colors hover:bg-blush"
           >
-            <Heart className={cn('size-4', saved.length > 0 && 'fill-foreground')} aria-hidden="true" />
-            <span className="tabular-nums">{saved.length}</span>
-            <span className="sr-only">saved looks</span>
+            <Heart className={cn('size-4', savedCount > 0 && 'fill-foreground')} aria-hidden="true" />
+            <span className="tabular-nums" data-testid="header-saved-count">
+              {savedCount}
+            </span>
+            <span className="sr-only">{savedCount === 1 ? 'saved item' : 'saved items'}</span>
           </a>
           <button
             type="button"

@@ -10,6 +10,8 @@ interface FavoritesValue {
   /** Set when this browser blocks on-device storage (e.g. some private modes). */
   storageError: string | null
   saved: Listing[]
+  /** Total saved items: inspiration looks plus saved product listings. */
+  savedCount: number
   isSaved: (listingId: string) => boolean
   toggle: (listing: Listing) => void
   looks: SavedLook[]
@@ -87,6 +89,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
       ready,
       storageError,
       saved: Array.from(savedMap.values()),
+      savedCount: looks.length + savedMap.size,
       isSaved: (id) => savedMap.has(id),
       toggle,
       looks,

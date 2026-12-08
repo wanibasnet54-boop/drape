@@ -7,7 +7,7 @@ import { SavedLookCard } from './saved-look-card'
 import type { SavedLook } from '@/lib/saved-store'
 
 export function SavedSection({ onOpenLook }: { onOpenLook: (look: SavedLook) => void }) {
-  const { ready, storageError, saved, looks, removeLook } = useFavorites()
+  const { ready, storageError, saved, savedCount, looks, removeLook } = useFavorites()
   const empty = looks.length === 0 && saved.length === 0
 
   return (
@@ -21,7 +21,16 @@ export function SavedSection({ onOpenLook }: { onOpenLook: (look: SavedLook) => 
             </h2>
           </div>
           <p className="text-sm text-muted-foreground" role={storageError ? 'alert' : undefined}>
-            {storageError ?? 'Kept privately on this device.'}
+            {storageError ?? (
+              <>
+                {ready && savedCount > 0 && (
+                  <span className="tabular-nums" data-testid="section-saved-count">
+                    {savedCount} saved ·{' '}
+                  </span>
+                )}
+                Kept privately on this device.
+              </>
+            )}
           </p>
         </div>
 
