@@ -1,5 +1,5 @@
 import { ImageUp, ScanSearch, ShoppingBag, Sparkles } from 'lucide-react'
-import { STORE_LIST } from '@/lib/catalog/stores'
+import { PLATFORM_LIST } from '@/lib/shopping/platforms'
 
 const STEPS = [
   {
@@ -15,12 +15,12 @@ const STEPS = [
   {
     icon: Sparkles,
     title: 'Discover similar Indian fashion',
-    body: 'Close matches surface across Indian retailers, ranked by how alike they truly are.',
+    body: 'We search India’s biggest shopping platforms for the look, using what we read from your photo.',
   },
   {
     icon: ShoppingBag,
     title: 'Shop the look',
-    body: 'Filter by budget and occasion, save favourites, and head straight to the store.',
+    body: 'Filter by platform, budget and occasion, save favourites, and head straight to the listing.',
   },
 ]
 
@@ -49,14 +49,13 @@ export function HowItWorks() {
         </ol>
 
         <div className="flex flex-col gap-4 border-t border-foreground/15 pt-8 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-muted-foreground">Store integrations in development</p>
+          <p className="text-sm text-muted-foreground">Shopping platforms</p>
           <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            {STORE_LIST.map((store) => (
-              <li key={store.id} className="font-serif text-xl">
-                {store.name}
+            {PLATFORM_LIST.map((platform) => (
+              <li key={platform.id} className="font-serif text-xl">
+                {platform.name}
               </li>
             ))}
-            <li className="text-sm text-muted-foreground">& more</li>
           </ul>
         </div>
       </div>

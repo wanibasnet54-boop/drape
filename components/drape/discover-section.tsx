@@ -1,12 +1,16 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Info } from 'lucide-react'
+import useSWR from 'swr'
+import { Info, Loader2 } from 'lucide-react'
 import { AnalysisPanel } from './analysis-panel'
 import { FiltersBar } from './filters-bar'
-import { ProductCard } from './product-card'
-import type { MatchResponse } from '@/lib/catalog/types'
-import { DEFAULT_FILTERS, applyFilters, getFilterOptions, type Filters } from '@/lib/filters'
+import { ListingCard } from './listing-card'
+import { PlatformSearches } from './platform-searches'
+import type { MatchResponse, ShoppingResults } from '@/lib/catalog/types'
+import { DEFAULT_FILTERS, applyListingFilters, includesPlatform, queryRefinements, type Filters } from '@/lib/filters'
+import { PLATFORM_IDS, type PlatformId } from '@/lib/shopping/platforms'
+import { buildSearchQuery } from '@/lib/shopping/query'
 
 interface DiscoverSectionProps {
   response: MatchResponse
@@ -14,11 +18,40 @@ interface DiscoverSectionProps {
   previewUrl: string | null
 }
 
-export function DiscoverSection({ response, source, previewUrl }: DiscoverSectionProps) {
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
-  const options = useMemo(() => getFilterOptions(response.results), [response.results])
-  const visible = useMemo(() => applyFilters(response.results, filters), [response.results, filters])
+async function fetchShopping(url: string): Promise<ShoppingResults> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error('Search failed')
+  return res.json()
+}
 
+export function DiscoverSection({ response, source, previewUrl }: DiscoverSectionProps) {
+  const { analysis } = response
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
+
+  const query = useMemo(() => buildSearchQuery(analysis, queryRefinements(filters)), [analysis, filters])
+  const refined = query !== response.shopping.query
+  const searchable = response.shopping.status !== 'not-configured'
+
+  const { data, isLoading, error } = useSWR(
+    refined && searchable ? `/api/search?q=${encodeURIComponent(query)}` : null,
+    fetchShopping,
+    { keepPreviousData: true, revalidateOnFocus: false },
+  )
+
+  const shopping: ShoppingResults = refined
+    ? (data ?? { status: searchable ? (error ? 'error' : 'live') : 'not-configured', query, listings: [] })
+    : response.shopping
+  const live = shopping.status === 'live'
+
+  const visible = useMemo(() => applyListingFilters(shopping.listings, filters), [shopping.listings, filters])
+  const platformCounts = useMemo(() => {
+    if (!live) return null
+    const counts: Partial<Record<PlatformId, number>> = {}
+    for (const l of shopping.listings) counts[l.platformId] = (counts[l.platformId] ?? 0) + 1
+    return counts
+  }, [live, shopping.listings])
+
+  const selectedPlatforms = PLATFORM_IDS.filter((id) => includesPlatform(filters, id))
   const thumb = source === 'upload' && previewUrl ? previewUrl : '/images/inspiration-sample.png'
 
   return (
@@ -40,63 +73,83 @@ export function DiscoverSection({ response, source, previewUrl }: DiscoverSectio
             </div>
           </div>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {visible.length} of {response.results.length} {response.mode === 'demo' ? 'sample looks' : 'looks'}
+            {live ? `${visible.length} live ${visible.length === 1 ? 'listing' : 'listings'}` : 'Live listings unavailable'}
           </p>
         </div>
 
-        <AnalysisPanel analysis={response.analysis} storeSearches={response.storeSearches} />
-
-        {response.mode === 'demo' && (
-          <div className="flex items-start gap-3 rounded-lg border border-silver/70 bg-blush/40 px-4 py-3 text-sm leading-relaxed">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <p>
-              <strong className="font-medium">Demonstration catalogue.</strong>{' '}
-              {response.analysis.source === 'vision'
-                ? 'The style analysis above is real, read from your photo. '
-                : 'The analysis above is a hand-written example. '}
-              The products below are sample listings with illustrative prices. They are ranked by the traits they share with the look, and none can be bought yet. For real listings, use the store searches above.
-            </p>
-          </div>
-        )}
+        <AnalysisPanel analysis={analysis} query={query} status={shopping.status} />
 
         <FiltersBar
           filters={filters}
-          options={options}
           onChange={setFilters}
           onReset={() => setFilters({ ...DEFAULT_FILTERS, sort: filters.sort })}
+          platformCounts={platformCounts}
+          priceFiltersEnabled={live}
         />
 
-        {visible.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
-            {visible.map((result, i) => (
-              <div
-                key={result.product.id}
-                className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-700"
-                style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
-              >
-                <ProductCard result={result} />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-silver py-20 text-center">
-            <p className="font-serif text-2xl">
-              {response.results.length === 0 ? 'Nothing similar in our sample catalogue' : 'No looks match those filters'}
+        {!live && (
+          <div className="flex items-start gap-3 rounded-lg border border-silver/70 bg-blush/40 px-4 py-3 text-sm leading-relaxed">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p>
+              <strong className="font-medium">Live listings unavailable.</strong>{' '}
+              {shopping.status === 'error'
+                ? 'The product search service didn’t respond, so no listings are shown. '
+                : 'Drapé isn’t connected to a product search service yet, so we don’t show product names, images or prices. '}
+              Each link below opens a real search on that platform for the look{' '}
+              {analysis.source === 'vision' ? 'we read from your photo' : 'in this example'}.
             </p>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {response.results.length === 0
-                ? 'This look doesn’t share enough traits with our demo pieces. Try the store searches above for real listings.'
-                : 'Try widening your budget or choosing a different occasion.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => setFilters(DEFAULT_FILTERS)}
-              className="rounded-full border border-foreground px-6 py-2.5 text-sm hover:bg-foreground hover:text-background"
-            >
-              Reset filters
-            </button>
           </div>
         )}
+
+        {live && (
+          <div className="relative flex flex-col gap-10">
+            {isLoading && (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Searching for {query}…
+              </p>
+            )}
+            {visible.length > 0 ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+                {visible.map((listing, i) => (
+                  <div
+                    key={listing.id}
+                    className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-700"
+                    style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
+                  >
+                    <ListingCard listing={listing} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-silver py-16 text-center">
+                <p className="font-serif text-2xl">No live listings for these filters</p>
+                <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                  {filters.budget !== 'all'
+                    ? 'Listings without a reported price are hidden while a budget is set. Try a wider budget, or search the platforms directly below.'
+                    : 'None of the selected platforms returned this look. Try another platform, or search them directly below.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFilters(DEFAULT_FILTERS)}
+                  className="rounded-full border border-foreground px-6 py-2.5 text-sm hover:bg-foreground hover:text-background"
+                >
+                  Reset filters
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
+            <h3 className="font-serif text-2xl md:text-3xl">{live ? 'Search each platform' : 'Shop this look on'}</h3>
+            <p className="text-sm text-muted-foreground">
+              Opens the platform’s own search results. Prices and availability are shown there.
+            </p>
+          </div>
+          {selectedPlatforms.length > 0 && <PlatformSearches query={query} platformIds={selectedPlatforms} />}
+        </div>
       </div>
     </section>
   )

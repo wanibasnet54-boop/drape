@@ -1,19 +1,22 @@
-import { ArrowUpRight } from 'lucide-react'
-import type { StoreSearchLink, StyleAnalysis } from '@/lib/catalog/types'
+import type { ShoppingStatus, StyleAnalysis } from '@/lib/catalog/types'
+import { cn } from '@/lib/utils'
 
 interface AnalysisPanelProps {
   analysis: StyleAnalysis
-  storeSearches: StoreSearchLink[]
+  query: string
+  status: ShoppingStatus
 }
 
-export function AnalysisPanel({ analysis, storeSearches }: AnalysisPanelProps) {
+export function AnalysisPanel({ analysis, query, status }: AnalysisPanelProps) {
   const rows = [
+    { label: 'Outfit type', value: analysis.category ?? 'Other' },
     { label: 'Silhouette', value: analysis.silhouette },
     { label: 'Fabric', value: analysis.fabric },
     { label: 'Pattern', value: analysis.pattern },
     { label: 'Style', value: analysis.style },
     { label: 'Occasion', value: analysis.occasions.join(', ') || 'Versatile' },
   ]
+  const live = status === 'live'
 
   return (
     <div className="flex flex-col gap-8 rounded-lg border border-silver/70 bg-card p-6 md:p-8 lg:flex-row lg:gap-12">
@@ -33,7 +36,7 @@ export function AnalysisPanel({ analysis, storeSearches }: AnalysisPanelProps) {
             </div>
           ))}
           <div className="flex flex-col gap-2">
-            <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Palette</dt>
+            <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Colour</dt>
             <dd className="flex flex-wrap items-center gap-1.5">
               {analysis.palette.map((swatch) => (
                 <span
@@ -60,34 +63,28 @@ export function AnalysisPanel({ analysis, storeSearches }: AnalysisPanelProps) {
         )}
       </div>
 
-      {storeSearches.length > 0 && (
-        <div className="flex flex-col gap-4 border-t border-border pt-6 lg:w-2/5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
-          <div className="flex flex-col gap-1">
-            <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Search real stores</p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {'Open live results for “'}
-              <span className="text-foreground">{analysis.searchQuery}</span>
-              {'” on each retailer’s own site.'}
-            </p>
-          </div>
-          <ul className="flex flex-col">
-            {storeSearches.map((link) => (
-              <li key={link.storeId} className="border-b border-border/70 last:border-b-0">
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 py-3 text-sm hover:underline hover:underline-offset-4"
-                >
-                  {link.storeName}
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+      <div className="flex flex-col gap-5 border-t border-border pt-6 lg:w-2/5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+        <div className="flex flex-col gap-2">
+          <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Searching for</p>
+          <p className="font-serif text-xl leading-snug text-pretty md:text-2xl">
+            {'“'}
+            {query}
+            {'”'}
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Built from the analysis. Category, colour and occasion filters refine it.
+          </p>
         </div>
-      )}
+        <p
+          className={cn(
+            'flex items-center gap-2 self-start rounded-full px-3 py-1 text-xs tracking-wide',
+            live ? 'bg-blush' : 'border border-silver text-muted-foreground',
+          )}
+        >
+          <span className={cn('size-1.5 rounded-full', live ? 'bg-foreground' : 'bg-silver')} aria-hidden="true" />
+          {live ? 'Live listings' : 'Live listings unavailable'}
+        </p>
+      </div>
     </div>
   )
 }

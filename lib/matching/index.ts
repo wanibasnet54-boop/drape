@@ -1,25 +1,9 @@
-import { buildStoreSearches } from '@/lib/catalog/stores'
+import 'server-only'
 import type { MatchResponse, StyleAnalysis } from '@/lib/catalog/types'
-import { demoSearchProvider } from './demo-provider'
-import type { ProductSearchProvider } from './provider'
+import { searchListings } from '@/lib/shopping/search'
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-
-export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const
-
-export function getSearchProvider(): ProductSearchProvider {
-  return demoSearchProvider
-}
+export { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from './limits'
 
 export async function recommend(analysis: StyleAnalysis): Promise<MatchResponse> {
-  const provider = getSearchProvider()
-  const results = await provider.search(analysis)
-  return {
-    mode: provider.mode,
-    analysis,
-    results,
-    storeSearches: buildStoreSearches(analysis.searchQuery),
-  }
+  return { analysis, shopping: await searchListings(analysis.searchQuery) }
 }
-
-export type { ProductSearchProvider } from './provider'

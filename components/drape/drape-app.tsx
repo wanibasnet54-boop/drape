@@ -11,7 +11,7 @@ import { SavedSection } from './saved-section'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import type { MatchResponse } from '@/lib/catalog/types'
-import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/matching'
+import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/matching/limits'
 
 const MIN_ANALYSIS_MS = 1200
 

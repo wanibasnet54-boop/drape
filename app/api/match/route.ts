@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { NotAnOutfitError, analyzeOutfit } from '@/lib/analysis/analyze-outfit'
-import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES, recommend } from '@/lib/matching'
+import { recommend } from '@/lib/matching'
+import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/matching/limits'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60

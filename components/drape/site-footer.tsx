@@ -9,7 +9,9 @@ export function SiteFooter() {
           </p>
         </div>
         <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-          This is an early preview. All products, prices and match scores shown are demonstrations. Drapé is not affiliated with Myntra, Ajio, Nykaa Fashion or Tata CLiQ; names indicate planned integrations.
+          Drapé never invents listings. Product names, images and prices appear only from live search results, and
+          prices and availability are confirmed on each platform. Drapé is not affiliated with Myntra, AJIO, Amazon,
+          Flipkart, Tata CLiQ or Nykaa Fashion.
         </p>
       </div>
     </footer>

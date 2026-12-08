@@ -1,19 +1,22 @@
 'use client'
 
 import Image from 'next/image'
-import { ProductCard } from './product-card'
+import { ListingCard } from './listing-card'
+import { PlatformSearches } from './platform-searches'
 import type { MatchResponse } from '@/lib/catalog/types'
+import { PLATFORM_IDS } from '@/lib/shopping/platforms'
 
 export function SampleShowcase({ sample }: { sample: MatchResponse }) {
-  const { analysis, results } = sample
-  const top = results.slice(0, 3)
+  const { analysis, shopping } = sample
+  const live = shopping.status === 'live' && shopping.listings.length > 0
+  const top = shopping.listings.slice(0, 3)
 
   return (
     <section aria-labelledby="showcase-title" className="border-y border-border/60 bg-card">
       <div className="mx-auto flex max-w-7xl flex-col gap-12 px-5 py-20 md:px-10 md:py-28 lg:flex-row lg:gap-16">
         <div className="flex flex-col gap-8 lg:w-2/5">
           <div className="flex flex-col gap-4">
-            <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Demonstration</p>
+            <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Example</p>
             <h2 id="showcase-title" className="font-serif text-4xl leading-tight text-balance md:text-5xl">
               One street-style save, <span className="italic">decoded.</span>
             </h2>
@@ -75,18 +78,28 @@ export function SampleShowcase({ sample }: { sample: MatchResponse }) {
 
         <div className="flex flex-col gap-8 lg:w-3/5 lg:pt-28">
           <p className="max-w-md leading-relaxed text-muted-foreground">
-            Upload a photo and Drapé reads its silhouette, fabric, pattern, colour and occasion, then ranks pieces by the traits they share. This example uses a hand-written analysis and our demo catalogue. The listings and prices are samples, not real products.
+            Upload a photo and Drapé reads its outfit type, silhouette, fabric, pattern, colour and occasion, then searches
+            Indian shopping platforms for it. This example uses a hand-written analysis of the image.
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
-            {top.map((result) => (
-              <ProductCard key={result.product.id} result={result} />
-            ))}
-          </div>
+          {live ? (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
+              {top.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <p className="self-start rounded-full border border-silver px-3 py-1 text-xs tracking-wide text-muted-foreground">
+                Live listings unavailable
+              </p>
+              <PlatformSearches query={shopping.query} platformIds={[...PLATFORM_IDS]} />
+            </div>
+          )}
           <a
             href="#discover"
             className="self-start text-sm tracking-wide underline decoration-silver underline-offset-8 hover:decoration-foreground"
           >
-            See all {results.length} sample matches
+            {live ? `See all ${shopping.listings.length} live listings` : 'Filter by platform in Discover'}
           </a>
         </div>
       </div>

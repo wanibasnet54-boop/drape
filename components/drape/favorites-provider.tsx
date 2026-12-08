@@ -1,24 +1,24 @@
 'use client'
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import type { MatchResult } from '@/lib/catalog/types'
+import type { Listing } from '@/lib/catalog/types'
 
 interface FavoritesValue {
-  saved: MatchResult[]
-  isSaved: (productId: string) => boolean
-  toggle: (result: MatchResult) => void
+  saved: Listing[]
+  isSaved: (listingId: string) => boolean
+  toggle: (listing: Listing) => void
 }
 
 const FavoritesContext = createContext<FavoritesValue | null>(null)
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-  const [savedMap, setSavedMap] = useState<Map<string, MatchResult>>(() => new Map())
+  const [savedMap, setSavedMap] = useState<Map<string, Listing>>(() => new Map())
 
-  const toggle = useCallback((result: MatchResult) => {
+  const toggle = useCallback((listing: Listing) => {
     setSavedMap((prev) => {
       const next = new Map(prev)
-      if (next.has(result.product.id)) next.delete(result.product.id)
-      else next.set(result.product.id, result)
+      if (next.has(listing.id)) next.delete(listing.id)
+      else next.set(listing.id, listing)
       return next
     })
   }, [])

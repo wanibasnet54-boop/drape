@@ -2,7 +2,7 @@
 
 import { Heart } from 'lucide-react'
 import { useFavorites } from './favorites-provider'
-import { ProductCard } from './product-card'
+import { ListingCard } from './listing-card'
 
 export function SavedSection() {
   const { saved } = useFavorites()
@@ -22,8 +22,8 @@ export function SavedSection() {
 
         {saved.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
-            {saved.map((result) => (
-              <ProductCard key={result.product.id} result={result} />
+            {saved.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
             ))}
           </div>
         ) : (
@@ -33,7 +33,7 @@ export function SavedSection() {
             </div>
             <p className="font-serif text-2xl">Nothing saved yet</p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Tap the heart on any look you love and it will wait for you here.
+              Tap the heart on any live listing you love and it will wait for you here.
             </p>
             <a
               href="#discover"
