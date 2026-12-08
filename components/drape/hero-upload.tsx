@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { ArrowRight, ImagePlus, RotateCcw } from 'lucide-react'
 import { AnalyzingOverlay } from './analyzing-overlay'
-import { ACCEPTED_IMAGE_TYPES } from '@/lib/matching'
+import { ACCEPTED_IMAGE_TYPES } from '@/lib/matching/limits'
 import { cn } from '@/lib/utils'
 
 interface HeroUploadProps {

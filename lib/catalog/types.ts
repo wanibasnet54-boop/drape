@@ -1,50 +1,9 @@
-export type StoreId = 'myntra' | 'ajio' | 'nykaa-fashion' | 'tata-cliq'
+import type { CATEGORIES, OCCASIONS, TraitSet } from '@/lib/analysis/vocabulary'
+import type { PlatformId } from '@/lib/shopping/platforms'
 
-export type IntegrationStatus = 'planned' | 'in-progress' | 'live'
+export type Category = (typeof CATEGORIES)[number]
 
-export interface StoreInfo {
-  id: StoreId
-  name: string
-  integration: IntegrationStatus
-}
-
-export type Category =
-  | 'Dresses'
-  | 'Kurtas & Sets'
-  | 'Sarees'
-  | 'Tops'
-  | 'Co-ords'
-  | 'Lehengas'
-
-export type Occasion =
-  | 'Everyday'
-  | 'Office'
-  | 'Festive'
-  | 'Wedding'
-  | 'Vacation'
-  | 'Party'
-
-export interface Product {
-  id: string
-  name: string
-  brand: string
-  category: Category
-  color: string
-  colorHex: string
-  occasions: Occasion[]
-  priceInr: number
-  storeId: StoreId
-  image: string
-  matchNotes: string[]
-  /** Null until a retailer integration supplies a verified product URL. */
-  productUrl: string | null
-}
-
-export interface MatchResult {
-  product: Product
-  similarity: number
-  matchedOn: string[]
-}
+export type Occasion = (typeof OCCASIONS)[number]
 
 export interface PaletteSwatch {
   name: string
@@ -52,18 +11,48 @@ export interface PaletteSwatch {
 }
 
 export interface StyleAnalysis {
+  /** `vision` = read from the uploaded photo by a vision model; `curated` = hand-written example. */
+  source: 'vision' | 'curated'
+  garment: string
+  category: Category | null
   silhouette: string
+  neckline: string
+  sleeves: string
   fabric: string
-  mood: string
+  pattern: string
+  style: string
+  occasions: Occasion[]
   palette: PaletteSwatch[]
-  /** True when the analysis is a placeholder rather than derived from the uploaded image. */
-  isIllustrative: boolean
+  details: string[]
+  searchQuery: string
+  traits: TraitSet
 }
 
-export type MatchMode = 'demo' | 'live'
+/** A real product offer returned by a live shopping search. Never constructed from sample data. */
+export interface Listing {
+  id: string
+  title: string
+  image: string | null
+  platformId: PlatformId
+  /** Price in rupees as reported by the search result, or null when not reported. */
+  priceInr: number | null
+  /** The price text exactly as the search result displayed it. */
+  priceText: string | null
+  url: string
+  /** `product` = the platform's own product page; `offer` = the search engine's page for this offer. */
+  urlKind: 'product' | 'offer'
+}
+
+export type ShoppingStatus = 'live' | 'not-configured' | 'error'
+
+export interface ShoppingResults {
+  status: ShoppingStatus
+  query: string
+  /** Only listings sold on the six supported platforms. Empty unless status is `live`. */
+  listings: Listing[]
+}
 
 export interface MatchResponse {
-  mode: MatchMode
   analysis: StyleAnalysis
-  results: MatchResult[]
+  shopping: ShoppingResults
 }

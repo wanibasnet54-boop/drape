@@ -1,20 +1,9 @@
-import { demoMatchProvider } from './demo-provider'
-import type { MatchProvider } from './provider'
+import 'server-only'
+import type { MatchResponse, StyleAnalysis } from '@/lib/catalog/types'
+import { searchListings } from '@/lib/shopping/search'
 
-export const SAMPLE_SEED = 'drape-sample-inspiration'
+export { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from './limits'
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-
-export const ACCEPTED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-  'image/gif',
-] as const
-
-export function getMatchProvider(): MatchProvider {
-  return demoMatchProvider
+export async function recommend(analysis: StyleAnalysis): Promise<MatchResponse> {
+  return { analysis, shopping: await searchListings(analysis.searchQuery) }
 }
-
-export type { MatchInput, MatchProvider } from './provider'
