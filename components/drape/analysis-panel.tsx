@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react'
 import type { ShoppingStatus, StyleAnalysis } from '@/lib/catalog/types'
 import { cn } from '@/lib/utils'
 
@@ -5,12 +6,17 @@ interface AnalysisPanelProps {
   analysis: StyleAnalysis
   query: string
   status: ShoppingStatus
+  /** When provided, shows a button that saves this photo and analysis on the device. */
+  onSave?: () => void
+  saved?: boolean
 }
 
-export function AnalysisPanel({ analysis, query, status }: AnalysisPanelProps) {
+export function AnalysisPanel({ analysis, query, status, onSave, saved = false }: AnalysisPanelProps) {
   const rows = [
     { label: 'Outfit type', value: analysis.category ?? 'Other' },
     { label: 'Silhouette', value: analysis.silhouette },
+    { label: 'Neckline', value: analysis.neckline },
+    { label: 'Sleeves', value: analysis.sleeves },
     { label: 'Fabric', value: analysis.fabric },
     { label: 'Pattern', value: analysis.pattern },
     { label: 'Style', value: analysis.style },
@@ -21,11 +27,29 @@ export function AnalysisPanel({ analysis, query, status }: AnalysisPanelProps) {
   return (
     <div className="flex flex-col gap-8 rounded-lg border border-silver/70 bg-card p-6 md:p-8 lg:flex-row lg:gap-12">
       <div className="flex flex-col gap-6 lg:w-3/5">
-        <div className="flex flex-col gap-2">
-          <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">
-            {analysis.source === 'vision' ? 'What we saw in your photo' : 'Example analysis'}
-          </p>
-          <p className="font-serif text-2xl leading-snug text-pretty md:text-3xl">{analysis.garment}</p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-2">
+            <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">
+              {analysis.source === 'vision' ? 'What we saw in your photo' : 'Example analysis'}
+            </p>
+            <p className="font-serif text-2xl leading-snug text-pretty md:text-3xl">{analysis.garment}</p>
+          </div>
+          {onSave && (
+            <button
+              type="button"
+              onClick={onSave}
+              aria-pressed={saved}
+              className={cn(
+                'flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2 text-sm transition-colors',
+                saved
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'border-foreground hover:bg-foreground hover:text-background',
+              )}
+            >
+              <Heart className={cn('size-4', saved && 'fill-current')} aria-hidden="true" />
+              {saved ? 'Saved' : 'Save look'}
+            </button>
+          )}
         </div>
 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-3">

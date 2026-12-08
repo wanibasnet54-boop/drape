@@ -16,6 +16,8 @@ export interface StyleAnalysis {
   garment: string
   category: Category | null
   silhouette: string
+  neckline: string
+  sleeves: string
   fabric: string
   pattern: string
   style: string

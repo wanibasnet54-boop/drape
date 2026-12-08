@@ -18,7 +18,9 @@ export const outfitAnalysisSchema = z.object({
     .enum(CATEGORIES)
     .nullable()
     .describe('Closest category for the main garment, or null if none fits.'),
-  silhouette: z.string().describe('One short phrase describing cut, length and sleeves.'),
+  silhouette: z.string().describe('One short phrase describing cut and length.'),
+  neckline: z.string().describe('Short neckline description, e.g. "Square neck". "Not visible" if hidden.'),
+  sleeves: z.string().describe('Short sleeve description, e.g. "Elbow-length puff sleeves" or "Sleeveless".'),
   silhouetteTraits: z.array(z.enum(SILHOUETTE_TRAITS)).max(5),
   fabric: z.string().describe('One short phrase for the most likely fabric and its finish.'),
   fabricTraits: z.array(z.enum(FABRIC_TRAITS)).max(3),

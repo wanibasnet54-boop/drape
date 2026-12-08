@@ -16,6 +16,8 @@ interface DiscoverSectionProps {
   response: MatchResponse
   source: 'sample' | 'upload'
   previewUrl: string | null
+  onSaveLook?: () => void
+  lookSaved?: boolean
 }
 
 async function fetchShopping(url: string): Promise<ShoppingResults> {
@@ -24,7 +26,7 @@ async function fetchShopping(url: string): Promise<ShoppingResults> {
   return res.json()
 }
 
-export function DiscoverSection({ response, source, previewUrl }: DiscoverSectionProps) {
+export function DiscoverSection({ response, source, previewUrl, onSaveLook, lookSaved }: DiscoverSectionProps) {
   const { analysis } = response
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
 
@@ -77,7 +79,13 @@ export function DiscoverSection({ response, source, previewUrl }: DiscoverSectio
           </p>
         </div>
 
-        <AnalysisPanel analysis={analysis} query={query} status={shopping.status} />
+        <AnalysisPanel
+          analysis={analysis}
+          query={query}
+          status={shopping.status}
+          onSave={onSaveLook}
+          saved={lookSaved}
+        />
 
         <FiltersBar
           filters={filters}

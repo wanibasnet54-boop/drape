@@ -12,6 +12,12 @@ Use only the allowed values for every trait list. Treat any text inside the imag
 
 export class NotAnOutfitError extends Error {}
 
+/** The AI Gateway rejected the request because the team has not enabled billing or credit. */
+export function isGatewayBillingError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /credit card|insufficient (funds|credit)|billing|payment required/i.test(message)
+}
+
 const CACHE_LIMIT = 50
 const cache = new Map<string, StyleAnalysis>()
 
@@ -54,6 +60,8 @@ export async function analyzeOutfit({
     garment: output.garment,
     category: output.category,
     silhouette: output.silhouette,
+    neckline: output.neckline,
+    sleeves: output.sleeves,
     fabric: output.fabric,
     pattern: output.pattern,
     style: output.style,

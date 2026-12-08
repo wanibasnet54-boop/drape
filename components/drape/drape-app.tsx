@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import useSWRMutation from 'swr/mutation'
 import { DiscoverSection } from './discover-section'
-import { FavoritesProvider } from './favorites-provider'
+import { FavoritesProvider, useFavorites } from './favorites-provider'
 import { HeroUpload } from './hero-upload'
 import { HowItWorks } from './how-it-works'
 import { SampleShowcase } from './sample-showcase'
@@ -12,6 +12,7 @@ import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import type { MatchResponse } from '@/lib/catalog/types'
 import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/matching/limits'
+import type { SavedLook } from '@/lib/saved-store'
 
 const MIN_ANALYSIS_MS = 1200
 
@@ -28,6 +29,17 @@ async function requestMatch(url: string, { arg }: { arg: File }): Promise<MatchR
 }
 
 export function DrapeApp({ sample }: { sample: MatchResponse }) {
+  return (
+    <FavoritesProvider>
+      <DrapeShell sample={sample} />
+    </FavoritesProvider>
+  )
+}
+
+function DrapeShell({ sample }: { sample: MatchResponse }) {
+  const { looks, saveLook } = useFavorites()
+  const [analyzedImage, setAnalyzedImage] = useState<Blob | null>(null)
+  const [currentLookId, setCurrentLookId] = useState<string | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [validationError, setValidationError] = useState<string | null>(null)
@@ -82,6 +94,8 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
       const result = await trigger(file)
       setResponse(result)
       setSource('upload')
+      setAnalyzedImage(file)
+      setCurrentLookId(null)
       setRunId((n) => n + 1)
       document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     } catch {
@@ -89,8 +103,30 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
     }
   }
 
+  async function saveCurrentLook() {
+    if (!analyzedImage) return
+    setCurrentLookId(await saveLook(analyzedImage, response))
+  }
+
+  function openLook(look: SavedLook) {
+    reset()
+    setValidationError(null)
+    setFile(new File([look.image], 'saved-inspiration', { type: look.image.type }))
+    replacePreview(URL.createObjectURL(look.image))
+    setResponse(look.response)
+    setSource('upload')
+    setAnalyzedImage(look.image)
+    setCurrentLookId(look.id)
+    setRunId((n) => n + 1)
+    requestAnimationFrame(() =>
+      document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    )
+  }
+
+  const lookSaved = currentLookId !== null && looks.some((l) => l.id === currentLookId)
+
   return (
-    <FavoritesProvider>
+    <>
       <SiteHeader />
       <main>
         <HeroUpload
@@ -109,11 +145,13 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
           response={response}
           source={source}
           previewUrl={previewUrl}
+          onSaveLook={source === 'upload' && analyzedImage ? saveCurrentLook : undefined}
+          lookSaved={lookSaved}
         />
         <HowItWorks />
-        <SavedSection />
+        <SavedSection onOpenLook={openLook} />
       </main>
       <SiteFooter />
-    </FavoritesProvider>
+    </>
   )
 }
