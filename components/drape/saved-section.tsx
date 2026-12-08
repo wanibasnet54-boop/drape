@@ -28,7 +28,7 @@ export function SavedSection({ onOpenLook }: { onOpenLook: (look: SavedLook) => 
                     {savedCount} saved ·{' '}
                   </span>
                 )}
-                Kept privately on this device.
+                Stored only in this browser on this device.
               </>
             )}
           </p>
@@ -47,6 +47,9 @@ export function SavedSection({ onOpenLook }: { onOpenLook: (look: SavedLook) => 
             <p className="font-serif text-2xl">Nothing saved yet</p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Analyse an inspiration photo and tap “Save look” to keep it, along with what we read from it.
+            </p>
+            <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+              Saved looks stay in this browser on this device. They aren’t uploaded, so clearing site data removes them.
             </p>
             <a
               href="#home"
