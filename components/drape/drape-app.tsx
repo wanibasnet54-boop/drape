@@ -13,7 +13,7 @@ import { SiteHeader } from './site-header'
 import type { MatchResponse } from '@/lib/catalog/types'
 import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/matching'
 
-const MIN_ANALYSIS_MS = 2400
+const MIN_ANALYSIS_MS = 1200
 
 async function requestMatch(url: string, { arg }: { arg: File }): Promise<MatchResponse> {
   const body = new FormData()
@@ -33,6 +33,7 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
   const [validationError, setValidationError] = useState<string | null>(null)
   const [response, setResponse] = useState<MatchResponse>(sample)
   const [source, setSource] = useState<'sample' | 'upload'>('sample')
+  const [runId, setRunId] = useState(0)
   const previewRef = useRef<string | null>(null)
 
   const { trigger, isMutating, error, reset } = useSWRMutation('/api/match', requestMatch)
@@ -50,7 +51,7 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
   function selectFile(next: File) {
     reset()
     if (!(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(next.type)) {
-      setValidationError('Please choose a JPG, PNG, WebP, AVIF or GIF image.')
+      setValidationError('Please choose a JPG, PNG, WebP or GIF image.')
       return
     }
     if (next.size > MAX_UPLOAD_BYTES) {
@@ -81,6 +82,7 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
       const result = await trigger(file)
       setResponse(result)
       setSource('upload')
+      setRunId((n) => n + 1)
       document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     } catch {
       // surfaced through `error`
@@ -103,7 +105,7 @@ export function DrapeApp({ sample }: { sample: MatchResponse }) {
         />
         <SampleShowcase sample={sample} />
         <DiscoverSection
-          key={source === 'upload' ? `upload-${response.results.map((r) => r.similarity).join('')}` : 'sample'}
+          key={`${source}-${runId}`}
           response={response}
           source={source}
           previewUrl={previewUrl}

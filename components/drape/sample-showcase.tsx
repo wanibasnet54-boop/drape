@@ -44,8 +44,16 @@ export function SampleShowcase({ sample }: { sample: MatchResponse }) {
               <dd>{analysis.fabric}</dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Mood</dt>
-              <dd>{analysis.mood}</dd>
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Style</dt>
+              <dd>{analysis.style}</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Pattern</dt>
+              <dd>{analysis.pattern}</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Occasion</dt>
+              <dd>{analysis.occasions.join(', ')}</dd>
             </div>
             <div className="flex flex-col gap-2">
               <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Palette</dt>
@@ -67,7 +75,7 @@ export function SampleShowcase({ sample }: { sample: MatchResponse }) {
 
         <div className="flex flex-col gap-8 lg:w-3/5 lg:pt-28">
           <p className="max-w-md leading-relaxed text-muted-foreground">
-            Drapé reads cut, colour and texture, then surfaces the closest pieces across Indian retailers. These are sample results, shown to illustrate the experience.
+            Upload a photo and Drapé reads its silhouette, fabric, pattern, colour and occasion, then ranks pieces by the traits they share. This example uses a hand-written analysis and our demo catalogue. The listings and prices are samples, not real products.
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
             {top.map((result) => (
@@ -78,7 +86,7 @@ export function SampleShowcase({ sample }: { sample: MatchResponse }) {
             href="#discover"
             className="self-start text-sm tracking-wide underline decoration-silver underline-offset-8 hover:decoration-foreground"
           >
-            See all {results.length} matches
+            See all {results.length} sample matches
           </a>
         </div>
       </div>

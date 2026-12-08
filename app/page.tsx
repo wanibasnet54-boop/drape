@@ -1,7 +1,8 @@
 import { DrapeApp } from '@/components/drape/drape-app'
-import { SAMPLE_SEED, getMatchProvider } from '@/lib/matching'
+import { CURATED_SAMPLE_ANALYSIS } from '@/lib/analysis/curated-sample'
+import { recommend } from '@/lib/matching'
 
 export default async function Page() {
-  const sample = await getMatchProvider().match({ seed: SAMPLE_SEED, source: 'sample' })
+  const sample = await recommend(CURATED_SAMPLE_ANALYSIS)
   return <DrapeApp sample={sample} />
 }

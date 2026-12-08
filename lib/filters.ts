@@ -12,7 +12,7 @@ export const BUDGETS: { value: BudgetKey; label: string; min: number; max: numbe
 ]
 
 export const SORTS: { value: SortKey; label: string }[] = [
-  { value: 'match', label: 'Closest match' },
+  { value: 'match', label: 'Most shared traits' },
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
 ]
@@ -62,7 +62,7 @@ export function applyFilters(results: MatchResult[], filters: Filters): MatchRes
   const sorted = [...filtered]
   if (filters.sort === 'price-asc') sorted.sort((a, b) => a.product.priceInr - b.product.priceInr)
   else if (filters.sort === 'price-desc') sorted.sort((a, b) => b.product.priceInr - a.product.priceInr)
-  else sorted.sort((a, b) => b.similarity - a.similarity)
+  else sorted.sort((a, b) => b.relevance - a.relevance)
   return sorted
 }
 

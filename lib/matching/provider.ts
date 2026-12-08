@@ -1,21 +1,12 @@
-import type { MatchResponse } from '@/lib/catalog/types'
-
-export interface MatchInput {
-  /** Stable fingerprint of the inspiration image (e.g. a SHA-256 digest). */
-  seed: string
-  source: 'sample' | 'upload'
-  /** Raw image bytes, available to providers that perform real visual matching. */
-  image?: Uint8Array
-  mimeType?: string
-}
+import type { MatchMode, MatchResult, StyleAnalysis } from '@/lib/catalog/types'
 
 /**
- * Contract for anything that turns an inspiration image into ranked products.
- * Swap the demo implementation for a vision-embedding provider and
- * retailer catalogue adapters (Myntra, Ajio, Nykaa Fashion, Tata CLiQ…)
- * without touching the UI.
+ * Contract for anything that turns a style analysis into ranked products.
+ * The demo provider ranks the sample catalogue; a live provider would query
+ * a retailer or affiliate product feed with the same analysis.
  */
-export interface MatchProvider {
+export interface ProductSearchProvider {
   id: string
-  match(input: MatchInput): Promise<MatchResponse>
+  mode: MatchMode
+  search(analysis: StyleAnalysis): Promise<MatchResult[]>
 }

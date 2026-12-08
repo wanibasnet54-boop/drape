@@ -1,8 +1,8 @@
 import type { Product } from './types'
 
 /**
- * Demonstration catalogue. Brands are fictional and none of these items are
- * sourced from, or available at, the listed retailers.
+ * Demonstration catalogue. Brands are fictional, prices are illustrative, and
+ * none of these items are sourced from, or available at, the listed retailers.
  */
 export const SAMPLE_PRODUCTS: Product[] = [
   {
@@ -16,7 +16,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 3499,
     storeId: 'myntra',
     image: '/images/products/blush-organza-dress.png',
-    matchNotes: ['Tiered silhouette', 'Blush palette', 'Puff sleeves'],
+    traits: {
+      colors: ['Pink'],
+      silhouette: ['tiered', 'midi', 'puff-sleeve', 'fit-and-flare'],
+      fabric: ['organza'],
+      pattern: ['solid'],
+      style: ['romantic', 'contemporary'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -30,7 +37,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 5400,
     storeId: 'ajio',
     image: '/images/products/blush-ruffle-saree.png',
-    matchNotes: ['Blush palette', 'Soft volume'],
+    traits: {
+      colors: ['Pink', 'Silver'],
+      silhouette: ['draped', 'ruffled', 'sleeveless'],
+      fabric: ['georgette'],
+      pattern: ['sequinned', 'solid'],
+      style: ['indo-western', 'glam', 'romantic'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -44,7 +58,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 2799,
     storeId: 'ajio',
     image: '/images/products/rose-linen-coord.png',
-    matchNotes: ['Dusty rose tone', 'Breezy fabric'],
+    traits: {
+      colors: ['Pink'],
+      silhouette: ['relaxed', 'straight'],
+      fabric: ['linen'],
+      pattern: ['solid', 'textured'],
+      style: ['casual', 'minimal', 'resort'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -58,7 +79,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 14500,
     storeId: 'nykaa-fashion',
     image: '/images/products/pastel-lehenga.png',
-    matchNotes: ['Layered flare', 'Blush palette'],
+    traits: {
+      colors: ['Pink'],
+      silhouette: ['flared', 'tiered', 'maxi'],
+      fabric: ['net', 'georgette'],
+      pattern: ['mirror-work', 'embroidered'],
+      style: ['ethnic', 'bridal', 'romantic'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -72,7 +100,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 4250,
     storeId: 'nykaa-fashion',
     image: '/images/products/ivory-chikankari-set.png',
-    matchNotes: ['Delicate embroidery', 'Sheer layers'],
+    traits: {
+      colors: ['Ivory', 'White'],
+      silhouette: ['straight', 'relaxed'],
+      fabric: ['cotton', 'georgette'],
+      pattern: ['chikankari', 'embroidered'],
+      style: ['ethnic', 'minimal'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -86,7 +121,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 2999,
     storeId: 'myntra',
     image: '/images/products/champagne-slip-dress.png',
-    matchNotes: ['Midi length', 'Soft sheen'],
+    traits: {
+      colors: ['Beige', 'Gold'],
+      silhouette: ['slip', 'midi', 'sleeveless'],
+      fabric: ['satin', 'silk'],
+      pattern: ['solid'],
+      style: ['minimal', 'glam', 'contemporary'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -100,7 +142,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 2199,
     storeId: 'nykaa-fashion',
     image: '/images/products/ivory-crochet-dress.png',
-    matchNotes: ['Midi length', 'Romantic texture'],
+    traits: {
+      colors: ['Ivory', 'Beige'],
+      silhouette: ['midi', 'fit-and-flare', 'sleeveless'],
+      fabric: ['crochet', 'knit'],
+      pattern: ['lace', 'textured'],
+      style: ['bohemian', 'resort', 'romantic'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -114,7 +163,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 2450,
     storeId: 'myntra',
     image: '/images/products/lavender-skirt-set.png',
-    matchNotes: ['Fluid skirt', 'Pastel palette'],
+    traits: {
+      colors: ['Lavender', 'Purple'],
+      silhouette: ['pleated', 'maxi', 'a-line'],
+      fabric: ['chiffon', 'crepe'],
+      pattern: ['solid'],
+      style: ['contemporary', 'romantic'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -128,7 +184,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 8900,
     storeId: 'tata-cliq',
     image: '/images/products/silver-tissue-saree.png',
-    matchNotes: ['Sheer drape', 'Occasion-ready'],
+    traits: {
+      colors: ['Silver', 'Grey'],
+      silhouette: ['draped'],
+      fabric: ['tissue', 'organza'],
+      pattern: ['metallic', 'solid'],
+      style: ['ethnic', 'glam'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -142,7 +205,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 3650,
     storeId: 'tata-cliq',
     image: '/images/products/sage-anarkali.png',
-    matchNotes: ['Flared silhouette'],
+    traits: {
+      colors: ['Green'],
+      silhouette: ['flared', 'maxi', 'fit-and-flare'],
+      fabric: ['georgette', 'chanderi'],
+      pattern: ['embroidered'],
+      style: ['ethnic'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -156,7 +226,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 1299,
     storeId: 'ajio',
     image: '/images/products/white-poplin-top.png',
-    matchNotes: ['Puff sleeves'],
+    traits: {
+      colors: ['White'],
+      silhouette: ['puff-sleeve', 'cropped', 'structured'],
+      fabric: ['poplin', 'cotton'],
+      pattern: ['solid'],
+      style: ['minimal', 'contemporary', 'casual'],
+    },
+    isSample: true,
     productUrl: null,
   },
   {
@@ -170,7 +247,14 @@ export const SAMPLE_PRODUCTS: Product[] = [
     priceInr: 3199,
     storeId: 'tata-cliq',
     image: '/images/products/grey-vest-coord.png',
-    matchNotes: ['Muted palette'],
+    traits: {
+      colors: ['Grey'],
+      silhouette: ['structured', 'straight', 'sleeveless'],
+      fabric: ['suiting', 'crepe'],
+      pattern: ['solid'],
+      style: ['tailored', 'minimal'],
+    },
+    isSample: true,
     productUrl: null,
   },
 ]

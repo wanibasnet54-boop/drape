@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Info } from 'lucide-react'
+import { AnalysisPanel } from './analysis-panel'
 import { FiltersBar } from './filters-bar'
 import { ProductCard } from './product-card'
 import type { MatchResponse } from '@/lib/catalog/types'
@@ -39,17 +40,24 @@ export function DiscoverSection({ response, source, previewUrl }: DiscoverSectio
             </div>
           </div>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {visible.length} of {response.results.length} looks
+            {visible.length} of {response.results.length} {response.mode === 'demo' ? 'sample looks' : 'looks'}
           </p>
         </div>
 
-        <div className="flex items-start gap-3 rounded-lg border border-silver/70 bg-blush/40 px-4 py-3 text-sm leading-relaxed">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>
-            <strong className="font-medium">Demonstration results.</strong> Products, prices and similarity scores are samples
-            {response.analysis.isIllustrative ? ', not an analysis of your photo' : ''}. Retailer names show where matches will come from once store integrations go live.
-          </p>
-        </div>
+        <AnalysisPanel analysis={response.analysis} storeSearches={response.storeSearches} />
+
+        {response.mode === 'demo' && (
+          <div className="flex items-start gap-3 rounded-lg border border-silver/70 bg-blush/40 px-4 py-3 text-sm leading-relaxed">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p>
+              <strong className="font-medium">Demonstration catalogue.</strong>{' '}
+              {response.analysis.source === 'vision'
+                ? 'The style analysis above is real, read from your photo. '
+                : 'The analysis above is a hand-written example. '}
+              The products below are sample listings with illustrative prices. They are ranked by the traits they share with the look, and none can be bought yet. For real listings, use the store searches above.
+            </p>
+          </div>
+        )}
 
         <FiltersBar
           filters={filters}
@@ -72,9 +80,13 @@ export function DiscoverSection({ response, source, previewUrl }: DiscoverSectio
           </div>
         ) : (
           <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-silver py-20 text-center">
-            <p className="font-serif text-2xl">No looks match those filters</p>
+            <p className="font-serif text-2xl">
+              {response.results.length === 0 ? 'Nothing similar in our sample catalogue' : 'No looks match those filters'}
+            </p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Try widening your budget or choosing a different occasion.
+              {response.results.length === 0
+                ? 'This look doesn’t share enough traits with our demo pieces. Try the store searches above for real listings.'
+                : 'Try widening your budget or choosing a different occasion.'}
             </p>
             <button
               type="button"

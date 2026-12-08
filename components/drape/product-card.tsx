@@ -15,7 +15,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ result, priority }: ProductCardProps) {
-  const { product, similarity } = result
+  const { product, sharedTraits } = result
   const { isSaved, toggle } = useFavorites()
   const [showNote, setShowNote] = useState(false)
   const noteId = useId()
@@ -33,9 +33,11 @@ export function ProductCard({ result, priority }: ProductCardProps) {
           sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <span className="absolute bottom-3 left-3 rounded-full bg-background/90 px-3 py-1 text-xs tabular-nums tracking-wide backdrop-blur">
-          {similarity}% match
-        </span>
+        {product.isSample && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-background/90 px-3 py-1 text-xs tracking-wide backdrop-blur">
+            Demo listing
+          </span>
+        )}
         <button
           type="button"
           onClick={() => toggle(result)}
@@ -53,15 +55,24 @@ export function ProductCard({ result, priority }: ProductCardProps) {
       <div className="flex flex-col gap-1.5 px-1">
         <div className="flex items-center justify-between gap-2 text-xs tracking-[0.15em] text-muted-foreground uppercase">
           <span>{store.name}</span>
-          <span className="rounded-full border border-silver px-2 py-0.5 text-[10px] tracking-widest">Sample</span>
+          {product.isSample && (
+            <span className="rounded-full border border-silver px-2 py-0.5 text-[10px] tracking-widest">Sample</span>
+          )}
         </div>
         <h3 className="font-serif text-lg leading-snug text-pretty">{product.name}</h3>
-        <p className="text-sm text-muted-foreground">{product.brand}</p>
+        <p className="text-sm text-muted-foreground">
+          {product.brand}
+          {product.isSample && <span className="sr-only"> (fictional brand)</span>}
+        </p>
+        {sharedTraits.length > 0 && (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            <span className="text-foreground">Shares:</span> {sharedTraits.slice(0, 4).join(' · ')}
+          </p>
+        )}
         <div className="mt-2 flex items-center justify-between gap-3">
           <p className="text-base">
-            <span className="sr-only">Estimated price </span>
             {formatInr(product.priceInr)}
-            <span className="ml-1 text-xs text-muted-foreground">est.</span>
+            {product.isSample && <span className="ml-1 text-xs text-muted-foreground">sample price</span>}
           </p>
           {product.productUrl ? (
             <a
@@ -88,7 +99,7 @@ export function ProductCard({ result, priority }: ProductCardProps) {
         </div>
         {showNote && (
           <p id={noteId} className="rounded-md bg-blush/60 px-3 py-2 text-xs leading-relaxed">
-            Demo listing — store links go live once our {store.name} integration launches.
+            This is a demo listing and can’t be bought. Real {store.name} product links will appear once the store integration is live.
           </p>
         )}
       </div>
