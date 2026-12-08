@@ -6,6 +6,6 @@ export const SITE = {
   description:
     'Upload an outfit inspiration from Pinterest, Instagram or your camera roll. Drapé reads the style and opens matching searches on Indian fashion stores.',
   url: `https://${productionHost}`,
-  contactEmail: 'hello@drape.example',
+  contactEmail: '90025wani@gmail.com',
   policiesUpdated: '8 December 2026',
 } as const
