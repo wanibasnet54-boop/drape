@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Bodoni_Moda, Jost } from 'next/font/google'
+import { SITE } from '@/lib/site'
 import './globals.css'
 
 const bodoni = Bodoni_Moda({
@@ -16,27 +17,27 @@ const jost = Jost({
   display: 'swap',
 })
 
+const defaultTitle = `${SITE.name} — ${SITE.tagline}`
+
 export const metadata: Metadata = {
-  title: 'Drapé — Love the look. Find the outfit.',
-  description:
-    'Upload an outfit inspiration from Pinterest, Instagram or your camera roll and discover visually similar styles from Indian fashion stores.',
+  metadataBase: new URL(SITE.url),
+  title: { default: defaultTitle, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
   generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    title: defaultTitle,
+    description: SITE.description,
+    url: '/',
+    locale: 'en_IN',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: defaultTitle,
+    description: SITE.description,
   },
 }
 
@@ -51,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${bodoni.variable} ${jost.variable} bg-background`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${bodoni.variable} ${jost.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

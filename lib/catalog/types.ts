@@ -25,6 +25,8 @@ export interface StyleAnalysis {
   palette: PaletteSwatch[]
   details: string[]
   searchQuery: string
+  /** Optional so looks saved before keywords existed still load. */
+  keywords?: string[]
   traits: TraitSet
 }
 
